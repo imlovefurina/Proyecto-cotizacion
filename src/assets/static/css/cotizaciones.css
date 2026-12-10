@@ -1,0 +1,99 @@
+/* Estilos aislados del módulo: no alteran el layout global de Team Support. */
+.cotizaciones-module {--azul: #1d4ed8;
+  --azul-osc: #1e40af;
+  --texto: #1f2937;
+  --suave: #6b7280;
+  --borde: #d1d5db;
+  --fondo: #f3f4f6;
+  --rojo: #dc2626;}
+.cotizaciones-module * {box-sizing: border-box;}
+.cotizaciones-module [hidden] {display: none !important;}
+.cotizaciones-module {margin: 0;
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--texto);
+  background: var(--fondo);}
+.cotizaciones-module .saltar {position: absolute; left: -999px; top: 8px; background: #fff; padding: 8px 12px; border-radius: 6px; z-index: 100;}
+.cotizaciones-module .saltar:focus {left: 8px;}
+.cotizaciones-module .barra {background: #fff; border-bottom: 1px solid var(--borde); position: sticky; top: 0; z-index: 10;}
+.cotizaciones-module .barra-in {max-width: 1100px; margin: 0 auto; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px;}
+.cotizaciones-module .marca {font-weight: 700; color: var(--azul);}
+.cotizaciones-module nav {display: flex; gap: 4px; flex: 1;}
+.cotizaciones-module nav a {padding: 8px 14px; border-radius: 6px; color: var(--texto); text-decoration: none; font-weight: 600;}
+.cotizaciones-module nav a:hover {background: var(--fondo);}
+.cotizaciones-module nav a[aria-current="page"] {background: #dbeafe; color: var(--azul-osc);}
+.cotizaciones-module .sesion {display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--suave);}
+.cotizaciones-module main {max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px;}
+.cotizaciones-module h1 {font-size: 26px; margin: 0 0 4px;}
+.cotizaciones-module .intro {color: var(--suave); margin: 0 0 20px;}
+.cotizaciones-module .tarjeta {background: #fff; border: 1px solid var(--borde); border-radius: 10px; padding: 20px; margin-bottom: 20px;}
+.cotizaciones-module .tarjeta h2 {font-size: 20px; margin: 0 0 4px;}
+.cotizaciones-module .subtitulo {color: var(--suave); font-size: 14px; margin: 0 0 14px;}
+.cotizaciones-module .bloque {border-top: 1px solid #e5e7eb; padding-top: 16px; margin-top: 16px;}
+.cotizaciones-module .bloque h3 {font-size: 17px; margin: 0 0 4px;}
+.cotizaciones-module .paso {display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 6px; border-radius: 50%; background: var(--azul); color: #fff; font-size: 13px;}
+.cotizaciones-module fieldset {border: 0; padding: 0; margin: 0; min-width: 0;}
+.cotizaciones-module fieldset:disabled input, .cotizaciones-module fieldset:disabled select, .cotizaciones-module fieldset:disabled textarea {background: #f3f4f6; color: #374151;}
+.cotizaciones-module .fila {display: flex; flex-wrap: wrap; gap: 12px 16px; margin-bottom: 12px;}
+.cotizaciones-module .campo {flex: 1 1 200px; min-width: 0;}
+.cotizaciones-module label {display: block; font-size: 14px; font-weight: 600; margin-bottom: 4px;}
+.cotizaciones-module .req {color: var(--rojo);}
+.cotizaciones-module input, .cotizaciones-module select, .cotizaciones-module textarea {width: 100%; padding: 9px 10px; font: inherit; font-size: 15px; color: var(--texto); background: #fff; border: 1px solid #9ca3af; border-radius: 6px;}
+.cotizaciones-module textarea {resize: vertical;}
+.cotizaciones-module input[readonly] {background: #f3f4f6; color: var(--suave);}
+.cotizaciones-module input:focus, .cotizaciones-module select:focus, .cotizaciones-module textarea:focus {outline: 3px solid #93c5fd; outline-offset: 1px; border-color: var(--azul);}
+.cotizaciones-module .ayuda {font-size: 13px; color: var(--suave); margin-top: 4px;}
+.cotizaciones-module .check {display: flex; align-items: center; gap: 8px; font-weight: 400; margin-top: 8px;}
+.cotizaciones-module .check input {width: auto;}
+.cotizaciones-module .requisitos {margin: 6px 0 0; padding-left: 20px; font-size: 13px; color: var(--suave);}
+.cotizaciones-module button {font: inherit; font-size: 15px; font-weight: 600; padding: 9px 16px; color: #fff; background: var(--azul); border: 1px solid var(--azul); border-radius: 6px; cursor: pointer;}
+.cotizaciones-module button:hover {background: var(--azul-osc);}
+.cotizaciones-module button.secundario {background: #fff; color: var(--azul);}
+.cotizaciones-module button.secundario:hover {background: #eff6ff;}
+.cotizaciones-module button:disabled {opacity: .55; cursor: not-allowed;}
+.cotizaciones-module button:focus-visible, .cotizaciones-module a:focus-visible, .cotizaciones-module summary:focus-visible {outline: 3px solid #93c5fd; outline-offset: 2px;}
+.cotizaciones-module .acciones {display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px;}
+.cotizaciones-module .btn-ancho {width: 100%; margin-top: 16px;}
+.cotizaciones-module td button {padding: 5px 10px; font-size: 13px; margin: 2px 2px 2px 0;}
+.cotizaciones-module #mensajeEstado, .cotizaciones-module #estadoAuth {margin-top: 14px; padding: 10px 14px; background: #fff; border: 1px solid var(--borde); border-left: 4px solid var(--azul); border-radius: 6px; font-weight: 600;}
+.cotizaciones-module #mensajeEstado:empty, .cotizaciones-module #estadoAuth:empty {display: none;}
+.cotizaciones-module .aviso {background: #fef3c7; border: 1px solid #f59e0b; border-radius: 6px; padding: 10px 14px; margin: 10px 0; font-size: 14px;}
+.cotizaciones-module .error-dialogo {color: var(--rojo); font-weight: 600; margin-top: 6px; min-height: 1.2em;}
+.cotizaciones-module .tabla-scroll {overflow-x: auto; border: 1px solid var(--borde); border-radius: 8px; margin-top: 8px;}
+.cotizaciones-module table {width: 100%; border-collapse: collapse; background: #fff;}
+.cotizaciones-module th, .cotizaciones-module td {padding: 10px; text-align: left; font-size: 14px; border-bottom: 1px solid #e5e7eb; vertical-align: middle;}
+.cotizaciones-module th {background: #f9fafb; color: var(--suave); font-size: 13px; white-space: nowrap;}
+.cotizaciones-module tbody tr:hover {background: #f9fafb;}
+.cotizaciones-module tr:last-child td {border-bottom: 0;}
+.cotizaciones-module .tabla-items {min-width: 700px;}
+.cotizaciones-module .tabla-items .item-nombre {min-width: 240px;}
+.cotizaciones-module .tabla-items td input {min-width: 80px;}
+.cotizaciones-module tr.inactivo td {color: #9ca3af;}
+.cotizaciones-module .resumen {margin: 14px 0 0 auto; max-width: 320px; background: #f9fafb; border: 1px solid var(--borde); border-radius: 8px; padding: 12px 16px;}
+.cotizaciones-module .resumen div {display: flex; justify-content: space-between; gap: 16px;}
+.cotizaciones-module .resumen .total {font-size: 18px; font-weight: 700; border-top: 1px solid var(--borde); margin-top: 6px; padding-top: 6px;}
+.cotizaciones-module .estado {display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #e5e7eb;}
+.cotizaciones-module .estado-Borrador {background: #e5e7eb;}
+.cotizaciones-module .estado-Enviada {background: #dbeafe;}
+.cotizaciones-module .estado-Aceptada {background: #dcfce7;}
+.cotizaciones-module .estado-Rechazada, .cotizaciones-module .estado-Anulada {background: #fee2e2;}
+.cotizaciones-module .estado-Vencida {background: #fef3c7;}
+.cotizaciones-module .leyenda {margin-top: 14px;}
+.cotizaciones-module .leyenda summary {cursor: pointer; font-weight: 600; color: var(--azul);}
+.cotizaciones-module .leyenda dl {display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; align-items: center; margin: 10px 0 0;}
+.cotizaciones-module .leyenda dt, .cotizaciones-module .leyenda dd {margin: 0; font-size: 14px;}
+.cotizaciones-module dialog {border: 0; border-radius: 12px; padding: 22px; width: min(560px, 92vw); box-shadow: 0 10px 40px rgba(0, 0, 0, .25);}
+.cotizaciones-module dialog::backdrop {background: rgba(0, 0, 0, .4);}
+.cotizaciones-module dialog h3 {margin-top: 0;}
+.cotizaciones-module #dlgHistorial {width: min(780px, 94vw);}
+@media (max-width: 640px) {
+.cotizaciones-module nav {order: 3; flex-basis: 100%; overflow-x: auto;}
+.cotizaciones-module .sesion {margin-left: auto;}
+.cotizaciones-module .resumen {max-width: none;}
+.cotizaciones-module h1 {font-size: 22px;}
+}
+
+.cotizaciones-module { display: block; font-family: "Segoe UI", Roboto, Arial, sans-serif; font-size: 16px; line-height: 1.5; color: var(--texto); }
+.cotizaciones-module .barra-in { max-width: 1100px; }
+.cotizaciones-module main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }

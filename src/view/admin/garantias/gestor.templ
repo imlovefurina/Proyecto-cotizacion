@@ -1,0 +1,161 @@
+package garantias
+
+import (
+	"alc/model/auth"
+	"alc/view/component"
+	"alc/view/layout"
+	"path"
+)
+
+templ GestoresShow(users []auth.User) {
+	@layout.BaseAdmin("Gestores de Garantías") {
+		<!-- Dialogs -->
+		<div>
+			<!-- New item dialog -->
+			<dialog
+				class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 m-0 p-6 w-[90%] max-w-lg border border-black bg-white"
+				hx-on::after-swap="this.showModal();"
+				hx-on::after-request="this.close();"
+			>
+				<form class="flex justify-between" method="dialog">
+					<div class="flex gap-4 items-center">
+						<h2 class="font-bold text-2xl">Nuevo gestor</h2>
+						<img id="insertion-indicator" class="htmx-indicator w-9" src="/static/img/bars.svg"/>
+					</div>
+					<button class="font-bold text-azure" type="submit">Salir</button>
+				</form>
+				<div id="insertion-error-message" class="min-h-6"></div>
+				<div id="insert-item-form"></div>
+			</dialog>
+			<!-- Delete item dialog -->
+			<dialog
+				class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 m-0 p-6 w-[90%] max-w-lg border border-black bg-white"
+				hx-on::after-swap="this.showModal();"
+				hx-on::after-request="this.close();"
+			>
+				<form class="flex justify-between" method="dialog">
+					<div class="flex gap-4 items-center">
+						<h2 class="font-bold text-2xl">¿Estás seguro?</h2>
+						<img id="deletion-indicator" class="htmx-indicator w-9" src="/static/img/bars.svg"/>
+					</div>
+					<button class="font-bold text-azure" type="submit">Salir</button>
+				</form>
+				<div id="deletion-error-message" class="min-h-6"></div>
+				<div id="delete-item-form"></div>
+			</dialog>
+		</div>
+		<main>
+			<!-- Navigation -->
+			<div>
+				<span class="font-semibold text-azure"><a href="/admin">Administración</a></span>
+				@component.IconRight()
+				<span class="font-semibold text-azure"><a href="/admin/garantias">Garantías ASUS</a></span>
+				@component.IconRight()
+				<span class="text-livid">Gestores</span>
+			</div>
+			<!-- Title -->
+			<h1 class="mt-3 font-bold text-3xl">Gestores de Garantías</h1>
+			<!-- Control buttons -->
+			<div>
+				<button
+					class="font-semibold text-azure"
+					hx-get="/admin/garantias/gestores/insert"
+					hx-target="#insert-item-form"
+				>
+					Nuevo gestor
+				</button>
+			</div>
+			<!-- Items show table -->
+			<div id="table-items">
+				@GestoresTable(users)
+			</div>
+		</main>
+	}
+}
+
+templ GestoresTable(users []auth.User) {
+	<table class="table-auto w-full">
+		<thead>
+			<tr class="border-b border-black text-left">
+				<th scope="col">Nombre</th>
+				<th scope="col">Email</th>
+				<th scope="col">Creado el</th>
+				<th scope="col">Acciones</th>
+			</tr>
+		</thead>
+		<tbody>
+			for _, user := range users {
+				<tr class="border-b border-black">
+					<td>{ user.Name }</td>
+					<td>{ user.Email }</td>
+					<td>{ getTime(user.CreatedAt) }</td>
+					<td>
+						<button
+							class="block font-semibold text-azure"
+							hx-get={ string(templ.URL(path.Join("/admin/garantias/gestores", user.Id.String(), "delete"))) }
+							hx-target="#delete-item-form"
+						>
+							Eliminar
+						</button>
+					</td>
+				</tr>
+			}
+		</tbody>
+	</table>
+}
+
+templ GestorInsertionForm() {
+	<form
+		class="space-y-2"
+		enctype="multipart/form-data"
+		autocomplete="off"
+		hx-post="/admin/garantias/gestores"
+		hx-target="#table-items"
+		hx-encoding="multipart/form-data"
+		hx-on::after-request="this.reset();"
+		hx-target-error="#insertion-error-message"
+		hx-indicator="#insertion-indicator"
+	>
+		<div>
+			<label>Nombre:</label>
+			<input class="block w-full border border-livid" type="text" name="name" required/>
+		</div>
+		<div>
+			<label>Email:</label>
+			<input class="block w-full border border-livid" type="email" name="email" required/>
+		</div>
+		<div>
+			<label>Contraseña:</label>
+			<input class="block w-full border border-livid" type="password" name="password" required/>
+		</div>
+		<div class="flex gap-6 !mt-3">
+			<button class="font-bold text-azure" type="submit">Guardar</button>
+			<button class="font-bold text-azure" type="reset">Reiniciar</button>
+		</div>
+	</form>
+}
+
+templ GestorDeletionForm(user auth.User) {
+	<form
+		class="space-y-2"
+		enctype="multipart/form-data"
+		autocomplete="off"
+		hx-delete={ string(templ.URL(path.Join("/admin/garantias/gestores", user.Id.String()))) }
+		hx-target="#table-items"
+		hx-encoding="multipart/form-data"
+		hx-target-error="#deletion-error-message"
+		hx-indicator="#deletion-indicator"
+	>
+		<div>
+			<label>Nombre:</label>
+			<input class="block w-full border border-livid" type="text" value={ user.Name } disabled/>
+		</div>
+		<div>
+			<label>Email:</label>
+			<input class="block w-full border border-livid" type="text" value={ user.Email } disabled/>
+		</div>
+		<div class="flex gap-6 !mt-3">
+			<button class="font-bold text-azure" type="submit">Sí</button>
+		</div>
+	</form>
+}

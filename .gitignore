@@ -1,0 +1,13 @@
+# Proxy file
+docker-compose.proxy.yml
+
+# Miscellaneous
+/**/.env
+/**/.dev.env
+/**/.prod.env
+/shared/
+/**/result
+
+
+# PDF generado por docs/build-pdf.sh
+/docs/*.pdf

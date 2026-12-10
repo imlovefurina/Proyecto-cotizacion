@@ -1,0 +1,335 @@
+package page
+
+import (
+	"alc/model/asus"
+	"alc/view/layout"
+)
+
+templ AsusForm(siteKey string) {
+	@layout.BasePage("Garantía Extendida ASUS") {
+		<main class="px-4 py-10 min-h-[70dvh] bg-white">
+			<div id="asus-content" class="max-w-xl mx-auto">
+				<h1 class="text-3xl font-extrabold text-center text-navy sm:text-4xl">ASUS TE DA +MÁS</h1>
+				<div class="mt-8 px-6 py-10 rounded-3xl bg-chalky shadow-md sm:px-12">
+					<form
+						id="asus-form"
+						action="/asus"
+						method="post"
+						enctype="multipart/form-data"
+						autocomplete="off"
+						hx-post="/asus"
+						hx-encoding="multipart/form-data"
+						hx-trigger="captcha-verified"
+						hx-target="#asus-content"
+						hx-swap="innerHTML show:window:top"
+						hx-target-error="#asus-error"
+						hx-disabled-elt="find button[type='submit']"
+						hx-indicator="#asus-indicator"
+					>
+						<!-- Paso 1: Datos personales -->
+						<div id="asus-step-1">
+							<h2 class="font-extrabold text-center text-lg text-navy">DATOS PERSONALES</h2>
+							@asusProgress(1)
+							<div class="mt-8 grid gap-x-6 gap-y-4 grid-cols-2">
+								<div class="flex flex-col gap-1 col-span-2">
+									<label class="font-semibold text-sm text-navy" for="asus-name">Nombre completo</label>
+									<input
+										id="asus-name"
+										class="px-4 py-2 w-full rounded-full border-2 border-azure bg-white text-navy outline-none focus:border-navy"
+										type="text"
+										name="Name"
+										required
+									/>
+								</div>
+								<div class="flex flex-col gap-1">
+									<label class="font-semibold text-sm text-navy" for="asus-dni">DNI</label>
+									<input
+										id="asus-dni"
+										class="px-4 py-2 w-full rounded-full border-2 border-azure bg-white text-navy outline-none focus:border-navy"
+										type="text"
+										name="DNI"
+										inputmode="numeric"
+										pattern="[0-9]{8}"
+										maxlength="8"
+										title="Exactamente 8 dígitos"
+										oninput="this.value = this.value.replace(/\D/g, '')"
+										required
+									/>
+								</div>
+								<div class="flex flex-col gap-1">
+									<label class="font-semibold text-sm text-navy" for="asus-phone">Celular</label>
+									<input
+										id="asus-phone"
+										class="px-4 py-2 w-full rounded-full border-2 border-azure bg-white text-navy outline-none focus:border-navy"
+										type="text"
+										name="Phone"
+										inputmode="numeric"
+										pattern="[0-9]{9}"
+										maxlength="9"
+										title="Exactamente 9 dígitos"
+										oninput="this.value = this.value.replace(/\D/g, '')"
+										required
+									/>
+								</div>
+								<div class="flex flex-col gap-1 col-span-2">
+									<label class="font-semibold text-sm text-navy" for="asus-email">Correo</label>
+									<input
+										id="asus-email"
+										class="px-4 py-2 w-full rounded-full border-2 border-azure bg-white text-navy outline-none focus:border-navy"
+										type="email"
+										name="Email"
+										required
+									/>
+								</div>
+							</div>
+							<div class="mt-10 flex justify-center">
+								<button
+									class="px-10 py-2 rounded-full bg-azure font-semibold text-white hover:brightness-110"
+									type="button"
+									onclick="asusNextStep()"
+								>
+									Siguiente
+								</button>
+							</div>
+						</div>
+						<!-- Paso 2: Datos del equipo -->
+						<div id="asus-step-2" class="hidden">
+							<h2 class="font-extrabold text-center text-lg text-navy">DATOS DEL EQUIPO</h2>
+							@asusProgress(2)
+							<div class="mt-8">
+								<div class="flex items-center gap-2">
+									<label class="font-semibold text-sm text-navy" for="asus-sn">Número de serie (S/N)</label>
+									<button
+										class="px-2 py-0.5 rounded-full bg-azure text-[0.65rem] font-semibold text-white hover:brightness-110"
+										type="button"
+										onclick="document.getElementById('sn-help-dialog').showModal()"
+									>
+										? ¿Dónde se encuentra?
+									</button>
+								</div>
+								<div class="group relative mt-1">
+									<input
+										id="asus-sn"
+										class="px-4 py-2 pr-11 w-full rounded-full border-2 border-azure bg-white text-navy uppercase outline-none focus:border-navy
+										group-has-[[data-sn-state=valid]]:border-green-500
+										group-has-[[data-sn-state=invalid]]:border-red-500"
+										type="text"
+										name="SerialNumber"
+										required
+										hx-post="/asus/serial"
+										hx-trigger="input changed delay:400ms"
+										hx-target="#sn-status"
+										hx-swap="outerHTML"
+										hx-sync="this:replace"
+										hx-disabled-elt="unset"
+									/>
+									@AsusSerialStatusIcon(asus.SerialInvalid, true)
+								</div>
+								<div id="sn-message" class="mt-1 min-h-5 text-sm text-center text-red-600"></div>
+							</div>
+							<p class="mt-4 font-bold text-center text-navy">
+								Adjunta una foto nítida de tu comprobante o la boleta electrónica. Verifica que toda la información sea legible
+							</p>
+							<div class="mt-6 flex flex-col items-center gap-2">
+								<input
+									id="asus-receipt"
+									class="sr-only"
+									type="file"
+									name="Receipt"
+									accept=".jpg,.jpeg,.png,.pdf"
+									onchange="asusReceiptChange(this)"
+									required
+								/>
+								<label
+									class="px-10 py-2 rounded-full bg-azure font-semibold text-white cursor-pointer hover:brightness-110"
+									for="asus-receipt"
+								>
+									Cargar foto
+								</label>
+								<p class="text-navy">Tamaño máximo permitido: 5 MB</p>
+								<p id="asus-receipt-name" class="min-h-5 text-sm font-semibold text-livid break-all"></p>
+							</div>
+							<div class="mt-8 flex justify-center">
+								<button
+									id="asus-submit"
+									class="g-recaptcha px-10 py-2 rounded-full bg-azure font-semibold text-white hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed"
+									type="submit"
+									data-sitekey={ siteKey }
+									data-callback="captchaAnnounce"
+									data-action="submit"
+								>
+									Enviar información
+								</button>
+							</div>
+						</div>
+						<div class="relative mt-2 flex flex-col items-center">
+							<div id="asus-error" class="min-h-6 text-sm font-semibold text-center text-red-600"></div>
+							<img id="asus-indicator" class="htmx-indicator absolute top-0 w-9 h-6" src="/static/img/bars.svg"/>
+						</div>
+					</form>
+				</div>
+			</div>
+			<!-- Ayuda: ubicación del número de serie -->
+			<dialog
+				id="sn-help-dialog"
+				class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2
+				m-0 p-6 w-[90%] max-w-xl
+				rounded-3xl bg-white shadow-lg backdrop:bg-black/50 sm:p-9"
+			>
+				<form class="flex justify-end" method="dialog">
+					<button class="font-bold text-azure" type="submit" aria-label="Cerrar">✕</button>
+				</form>
+				<p class="text-center text-navy">
+					Encuentra el número de serie (S/N) en la etiqueta ubicada en la parte inferior de tu
+					equipo ASUS. También puedes verlo en la caja original del producto. Ingresa este número
+					para registrar tu equipo y activar la garantía.
+				</p>
+				<div class="mt-8 grid gap-8 sm:grid-cols-2">
+					<div class="flex flex-col items-center gap-4">
+						<div class="flex items-center gap-2">
+							<span class="w-6 h-6 shrink-0 flex justify-center items-center rounded-full bg-azure text-sm font-bold text-white">1</span>
+							<span class="font-bold text-navy">Parte inferior del equipo</span>
+						</div>
+						<img class="w-36" src="/static/img/asus_parte_inferior_equipo.svg" alt="Etiqueta en la parte inferior del equipo"/>
+					</div>
+					<div class="flex flex-col items-center gap-4">
+						<div class="flex items-center gap-2">
+							<span class="w-6 h-6 shrink-0 flex justify-center items-center rounded-full bg-azure text-sm font-bold text-white">2</span>
+							<span class="font-bold text-navy">Caja del equipo</span>
+						</div>
+						<img class="w-36" src="/static/img/asus_caja_equipo.svg" alt="Etiqueta en la caja del equipo"/>
+					</div>
+				</div>
+			</dialog>
+		</main>
+		<script src="https://www.google.com/recaptcha/api.js"></script>
+		<script>
+			function asusNextStep() {
+				const step1 = document.getElementById('asus-step-1');
+				for (const input of step1.querySelectorAll('input')) {
+					if (!input.reportValidity()) {
+						return;
+					}
+				}
+				step1.classList.add('hidden');
+				document.getElementById('asus-step-2').classList.remove('hidden');
+			}
+
+			function asusReceiptChange(input) {
+				const nameElem = document.getElementById('asus-receipt-name');
+				if (input.files.length === 0) {
+					nameElem.textContent = '';
+					return;
+				}
+				const file = input.files[0];
+				if (file.size > 5 * 1024 * 1024) {
+					input.value = '';
+					nameElem.textContent = '';
+					document.getElementById('asus-error').textContent = 'El archivo supera el tamaño máximo de 5 MB';
+					return;
+				}
+				document.getElementById('asus-error').textContent = '';
+				nameElem.textContent = file.name;
+			}
+
+			// Block submission while the serial number is marked as invalid
+			document.body.addEventListener('htmx:afterSwap', function () {
+				const status = document.getElementById('sn-status');
+				const submit = document.getElementById('asus-submit');
+				if (!status || !submit) {
+					return;
+				}
+				submit.disabled = status.dataset.snState === 'invalid';
+			});
+
+			function captchaAnnounce() {
+				const form = document.getElementById('asus-form');
+				if (!form.reportValidity()) {
+					return;
+				}
+				form.dispatchEvent(new Event('captcha-verified'));
+			}
+		</script>
+	}
+}
+
+templ asusProgress(step int) {
+	<div class="mt-4 flex justify-center items-center gap-2">
+		<span class="w-8 h-8 flex justify-center items-center rounded-full bg-azure font-bold text-white">1</span>
+		<span class="w-8 border-t-2 border-navy"></span>
+		if step == 2 {
+			<span class="w-8 h-8 flex justify-center items-center rounded-full bg-azure font-bold text-white">2</span>
+		} else {
+			<span class="w-8 h-8 flex justify-center items-center rounded-full bg-azure/40 font-bold text-white">2</span>
+		}
+	</div>
+}
+
+// Icon shown inside the serial number input. Swapped via htmx on each
+// validation request; "empty" renders the neutral (no icon) state.
+templ AsusSerialStatusIcon(status asus.SerialStatus, empty bool) {
+	if empty {
+		<span id="sn-status" class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></span>
+	} else if status == asus.SerialValid {
+		<span id="sn-status" data-sn-state="valid" class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-green-500">
+			<svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+				<circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"></circle>
+				<path d="M8 12.5l2.5 2.5L16 9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+			</svg>
+		</span>
+	} else {
+		<span id="sn-status" data-sn-state="invalid" class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-red-500">
+			<svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+				<circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"></circle>
+				<path d="M9 9l6 6M15 9l-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+			</svg>
+		</span>
+	}
+}
+
+// Full htmx response for the inline serial validation: the input icon plus an
+// out-of-band message below the input.
+templ AsusSerialStatus(status asus.SerialStatus, empty bool) {
+	@AsusSerialStatusIcon(status, empty)
+	if !empty && status == asus.SerialRegistered {
+		<div id="sn-message" hx-swap-oob="true" class="mt-1 min-h-5 text-sm text-center text-red-600">
+			Este número de serie ya fue registrado
+		</div>
+	} else {
+		<div id="sn-message" hx-swap-oob="true" class="mt-1 min-h-5 text-sm text-center text-red-600"></div>
+	}
+}
+
+templ AsusSuccess() {
+	<div class="px-6 py-10 rounded-3xl bg-chalky shadow-md text-center sm:px-12">
+		<h2 class="text-2xl font-extrabold text-navy">¡Tus datos fueron registrados correctamente!</h2>
+		<div class="mt-8 flex justify-center">
+			<svg class="w-36 h-36 text-azure" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+				<circle cx="12" cy="12" r="10.5" stroke="currentColor" stroke-width="1.2"></circle>
+				<path d="M7.5 12.5l3 3 6-6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+			</svg>
+		</div>
+		<p class="mt-8 font-bold text-navy">¡Gracias por confiar en nosotros!</p>
+		<p class="mt-2 text-navy">
+			Hemos recibido el registro de tu equipo y gestionaremos tu solicitud con
+			<strong>ASUS</strong> para la validación de tu garantía. En los próximos días
+			recibirás un correo electrónico confirmando su activación.
+		</p>
+		<p class="mt-6 font-extrabold text-navy">¡PRIMEROS EN TU ATENCIÓN!</p>
+		<div class="mt-8 flex justify-center">
+			<a class="px-10 py-2 rounded-full bg-azure font-semibold text-white hover:brightness-110" href="/">
+				Página principal
+			</a>
+		</div>
+	</div>
+}
+
+templ AsusSuccessPage() {
+	@layout.BasePage("Garantía Extendida ASUS") {
+		<main class="px-4 py-10 min-h-[70dvh] bg-white">
+			<div class="max-w-xl mx-auto">
+				@AsusSuccess()
+			</div>
+		</main>
+	}
+}

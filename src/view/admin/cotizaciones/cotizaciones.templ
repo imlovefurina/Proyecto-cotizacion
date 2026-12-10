@@ -1,0 +1,208 @@
+package cotizaciones
+
+import "alc/view/layout"
+
+templ CotizacionesPage(nombre, rol string) {
+	@layout.BaseAdmin("Cotizaciones") {
+    <div id="cotizaciones-root" class="cotizaciones-module" data-api-base="/admin/cotizaciones/api" data-user-name={ nombre } data-user-role={ rol }>
+        @BarraModulo(nombre, rol, "cotizaciones")
+        <main id="contenido" data-cotizaciones-page="cotizaciones">
+<h1>Cotizaciones y OT</h1>
+<p class="intro">Completa los 4 pasos y pulsa «Guardar cotización». Más abajo está la lista de todas las
+            cotizaciones registradas.</p>
+<section class="tarjeta">
+<h2>Nueva cotización o edición</h2>
+<p class="subtitulo">Los campos con <span class="req">*</span> son obligatorios.</p>
+<div class="aviso" hidden="" id="avisoSoloLectura"></div>
+<fieldset id="camposCotizacion">
+<!-- PASO 1 -->
+<div class="bloque" style="border-top:0; margin-top:0; padding-top:0;">
+<h3><span class="paso">1</span> Datos del cliente</h3>
+<div class="fila">
+<div class="campo">
+<label for="numeroDocumento">DNI o RUC <span class="req">*</span></label>
+<input id="numeroDocumento" inputmode="numeric" maxlength="20" placeholder="Ej. 20123456789" required="" type="text"/>
+<div class="ayuda">8 dígitos = DNI, 11 dígitos = RUC.</div>
+</div>
+<div class="campo">
+<label for="tipoDocumento">Tipo de documento</label>
+<select id="tipoDocumento">
+<option value="">Detectar automáticamente</option>
+<option value="DNI">DNI</option>
+<option value="RUC">RUC</option>
+</select>
+</div>
+<div class="campo">
+<label for="razonSocial">Nombre o razón social</label>
+<input id="razonSocial" maxlength="200" placeholder="Nombre del cliente" type="text"/>
+<div class="ayuda">Obligatorio solo si el cliente es nuevo.</div>
+</div>
+</div>
+<div class="fila">
+<div class="campo">
+<label for="nombreContacto">Persona de contacto</label>
+<input id="nombreContacto" maxlength="150" placeholder="Nombre de contacto" type="text"/>
+</div>
+<div class="campo">
+<label for="correoCliente">Correo</label>
+<input id="correoCliente" maxlength="150" placeholder="cliente@correo.com" type="email"/>
+</div>
+<div class="campo">
+<label for="telefonoCliente">Teléfono</label>
+<input id="telefonoCliente" inputmode="tel" maxlength="30" placeholder="Ej. 987654321" type="text"/>
+</div>
+<div class="campo">
+<label for="direccionCliente">Dirección</label>
+<input id="direccionCliente" maxlength="250" placeholder="Dirección" type="text"/>
+</div>
+</div>
+</div>
+<!-- PASO 2 -->
+<div class="bloque">
+<h3><span class="paso">2</span> Datos de la cotización</h3>
+<div class="fila">
+<div class="campo">
+<label for="otCodigo">Número de OT / código</label>
+<input id="otCodigo" placeholder="Déjalo vacío para generarlo" type="text"/>
+<div class="ayuda">Si lo dejas vacío, el sistema crea uno automático (OT-GEN-XXXX).</div>
+</div>
+<div class="campo">
+<label for="fechaVencimiento">Válida hasta <span class="req">*</span></label>
+<input id="fechaVencimiento" required="" type="date"/>
+<div class="ayuda">Después de esta fecha la cotización vence.</div>
+</div>
+<div class="campo">
+<label for="moneda">Moneda</label>
+<select id="moneda">
+<option value="PEN">Soles (PEN)</option>
+<option value="USD">Dólares (USD)</option>
+</select>
+</div>
+<div class="campo">
+<label for="estadoCotizacion">Estado actual</label>
+<input id="estadoCotizacion" readonly="" type="text" value="Borrador"/>
+<div class="ayuda">Se cambia con los botones de la lista de abajo.</div>
+</div>
+</div>
+<div class="fila">
+<div class="campo">
+<label for="observaciones">Observaciones</label>
+<textarea id="observaciones" maxlength="1000" placeholder="Notas para el cliente o para el equipo (opcional)" rows="2"></textarea>
+</div>
+</div>
+</div>
+<!-- PASO 3 -->
+<div class="bloque">
+<h3><span class="paso">3</span> Productos o servicios</h3>
+<p class="subtitulo">Escribe el código o nombre y elige el producto de la lista: el precio se completa
+                        solo. También puedes escribir un ítem libre. El descuento es un monto, no un porcentaje.</p>
+<div class="tabla-scroll">
+<table class="tabla-items">
+<thead>
+<tr>
+<th>Producto / servicio</th>
+<th>Cantidad</th>
+<th>Precio unitario</th>
+<th>Descuento</th>
+<th>Subtotal</th>
+<th>Quitar</th>
+</tr>
+</thead>
+<tbody id="itemsCotizacionBody"></tbody>
+</table>
+</div>
+<div class="acciones">
+<button class="secundario" onclick="agregarItem()" type="button">+ Agregar otro ítem</button>
+</div>
+</div>
+<!-- PASO 4 -->
+<div class="bloque">
+<h3><span class="paso">4</span> Descuento, IGV y total</h3>
+<div class="fila">
+<div class="campo">
+<label for="descuentoCabecera">Descuento general</label>
+<input id="descuentoCabecera" min="0" step="0.01" type="number" value="0"/>
+<div class="ayuda">Monto que se resta al total de todos los ítems.</div>
+</div>
+<div class="campo">
+<label for="porcentajeIgv">IGV (%)</label>
+<input id="porcentajeIgv" min="0" step="0.01" type="number" value="18"/>
+<div class="ayuda">En Perú el IGV es 18 %.</div>
+</div>
+</div>
+<div class="resumen">
+<div><span>Base imponible</span> <strong id="resumenSubtotal">0.00</strong></div>
+<div><span>IGV</span> <strong id="resumenIgv">0.00</strong></div>
+<div class="total"><span>Total</span> <strong id="resumenTotal">0.00</strong></div>
+</div>
+<div class="acciones">
+<button id="btnGuardar" onclick="guardarCotizacion()" type="button">Guardar cotización</button>
+</div>
+</div>
+</fieldset>
+<div class="acciones">
+<button class="secundario" onclick="limpiarFormulario()" type="button">Empezar una cotización nueva
+                    (limpiar)</button>
+</div>
+<div aria-live="polite" id="mensajeEstado" role="status"></div>
+</section>
+<section class="tarjeta">
+<h2>Cotizaciones registradas</h2>
+<p class="subtitulo">Pulsa «Editar» o «Ver» para abrir una cotización en el formulario de arriba.</p>
+<div class="fila">
+<div class="campo">
+<label for="buscarCotizacion">Buscar</label>
+<input id="buscarCotizacion" placeholder="Número de OT, DNI/RUC o nombre del cliente" type="text"/>
+</div>
+<div class="campo">
+<label for="filtroEstado">Mostrar solo</label>
+<select id="filtroEstado">
+<option value="">Todos los estados</option>
+<option value="Borrador">Borrador</option>
+<option value="Enviada">Enviada</option>
+<option value="Aceptada">Aceptada</option>
+<option value="Rechazada">Rechazada</option>
+<option value="Vencida">Vencida</option>
+<option value="Anulada">Anulada</option>
+</select>
+</div>
+</div>
+<div class="tabla-scroll">
+<table>
+<thead>
+<tr>
+<th>Código / OT</th>
+<th>DNI / RUC</th>
+<th>Cliente</th>
+<th>Moneda</th>
+<th>Total</th>
+<th>Estado</th>
+<th>Acciones</th>
+</tr>
+</thead>
+<tbody id="tablaCotizacionesBody"></tbody>
+</table>
+</div>
+<details class="leyenda">
+<summary>¿Qué significa cada estado?</summary>
+<dl>
+<dt><span class="estado estado-Borrador">Borrador</span></dt>
+<dd>Todavía se está preparando. Se puede editar, enviar o anular.</dd>
+<dt><span class="estado estado-Enviada">Enviada</span></dt>
+<dd>Ya se envió al cliente. Se puede seguir editando, aceptar, rechazar o anular.</dd>
+<dt><span class="estado estado-Aceptada">Aceptada</span></dt>
+<dd>El cliente aceptó. Ya no se edita; solo se puede anular.</dd>
+<dt><span class="estado estado-Rechazada">Rechazada</span></dt>
+<dd>El cliente la rechazó. Es definitivo.</dd>
+<dt><span class="estado estado-Vencida">Vencida</span></dt>
+<dd>Pasó su fecha de vencimiento. No se edita, pero se puede reactivar con una nueva fecha.</dd>
+<dt><span class="estado estado-Anulada">Anulada</span></dt>
+<dd>Se canceló. Es definitivo.</dd>
+</dl>
+</details>
+</section>
+</main>
+    </div>
+}
+
+}

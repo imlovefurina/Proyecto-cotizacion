@@ -1,0 +1,114 @@
+package cotizaciones
+
+import "alc/view/layout"
+
+templ ProductosPage(nombre, rol string) {
+	@layout.BaseAdmin("Cotizaciones") {
+    <div id="cotizaciones-root" class="cotizaciones-module" data-api-base="/admin/cotizaciones/api" data-user-name={ nombre } data-user-role={ rol }>
+        @BarraModulo(nombre, rol, "productos")
+        <main id="contenido" data-cotizaciones-page="productos">
+<h1>Catálogo de productos</h1>
+<p class="intro">Aquí se administran los productos que luego se eligen al hacer una cotización.</p>
+<section class="tarjeta">
+<h2 id="tituloFormulario">Nuevo producto (solo Administrador)</h2>
+<p class="subtitulo">Los campos con <span class="req">*</span> son obligatorios. Para cambiar un producto
+                existente, pulsa «Editar» en la lista de abajo.</p>
+<div class="fila">
+<div class="campo">
+<label for="codigo">Código / Part Number <span class="req">*</span></label>
+<input id="codigo" maxlength="50" type="text"/>
+</div>
+<div class="campo">
+<label for="nombre">Nombre <span class="req">*</span></label>
+<input id="nombre" maxlength="200" placeholder="Ej. AC Adapter 65W 19V 3.42A" type="text"/>
+</div>
+<div class="campo">
+<label for="categoriaId">Categoría</label>
+<select id="categoriaId"></select>
+</div>
+<div class="campo">
+<label for="unidadMedida">Unidad de medida</label>
+<input id="unidadMedida" maxlength="30" placeholder="Ej. Unidad" type="text"/>
+</div>
+</div>
+<div class="fila">
+<div class="campo">
+<label for="precioReferencial">Precio (sin IGV) <span class="req">*</span></label>
+<input id="precioReferencial" min="0" step="0.01" type="number" value="0"/>
+<div class="ayuda">El IGV se calcula después, en la cotización.</div>
+</div>
+<div class="campo">
+<label for="margenRapido">Margen rápido (%)</label>
+<input id="margenRapido" min="0" step="0.01" type="number" value="0"/>
+<div class="ayuda">Referencia. Pendiente de definir con Ventas.</div>
+</div>
+<div class="campo">
+<label for="igvRapido">IGV rápido (%)</label>
+<input id="igvRapido" min="0" step="0.01" type="number" value="18"/>
+<div class="ayuda">Referencia. Pendiente de definir con Ventas.</div>
+</div>
+<div class="campo">
+<label for="moneda">Moneda</label>
+<select id="moneda">
+<option value="PEN">Soles (PEN)</option>
+<option value="USD">Dólares (USD)</option>
+</select>
+</div>
+</div>
+<div class="fila">
+<div class="campo">
+<label for="descripcion">Descripción</label>
+<textarea id="descripcion" maxlength="500" placeholder="Modelo compatible, características, etc. (opcional)" rows="2"></textarea>
+</div>
+</div>
+<div class="acciones">
+<button onclick="guardarProducto()" type="button">Guardar producto</button>
+<button class="secundario" onclick="limpiarFormulario()" type="button">Limpiar formulario</button>
+</div>
+<div aria-live="polite" id="mensajeEstado" role="status"></div>
+</section>
+<section class="tarjeta">
+<h2>Productos registrados</h2>
+<p class="subtitulo"><strong>Editar</strong> cambia los datos · <strong>Precio</strong> actualiza el precio
+                (con margen opcional) · <strong>Desactivar / Activar</strong> cambia el estado sin borrar el producto.
+            </p>
+<div class="fila">
+<div class="campo">
+<label for="buscarProducto">Buscar</label>
+<input id="buscarProducto" placeholder="Código o nombre" type="text"/>
+</div>
+<div class="campo">
+<label for="filtroCategoria">Categoría</label>
+<select id="filtroCategoria"></select>
+</div>
+<div class="campo">
+<label for="filtroEstado">Estado</label>
+<select id="filtroEstado">
+<option value="">Todos</option>
+<option value="activos">Activos</option>
+<option value="inactivos">Inactivos</option>
+</select>
+</div>
+</div>
+<div class="tabla-scroll">
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Nombre</th>
+<th>Categoría</th>
+<th>Unidad</th>
+<th>Precio</th>
+<th>Estado</th>
+<th>Acciones</th>
+</tr>
+</thead>
+<tbody id="tablaProductosBody"></tbody>
+</table>
+</div>
+</section>
+</main>
+    </div>
+}
+
+}

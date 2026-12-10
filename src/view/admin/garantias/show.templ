@@ -1,0 +1,229 @@
+package garantias
+
+import (
+	"alc/model/asus"
+	"alc/model/auth"
+	"alc/view/component"
+	"alc/view/layout"
+	"fmt"
+	"net/url"
+	"path"
+	"strconv"
+	"time"
+)
+
+// PageSize is the number of rows per page in the panel listings.
+const PageSize = 20
+
+func getTime(t time.Time) string {
+	loc, _ := time.LoadLocation("America/Lima")
+	return t.In(loc).Format(time.DateTime)
+}
+
+func totalPages(total int) int {
+	n := (total + PageSize - 1) / PageSize
+	if n < 1 {
+		n = 1
+	}
+	return n
+}
+
+func registrationsURL(f asus.RegistrationFilter, page int) string {
+	v := url.Values{}
+	if f.Query != "" {
+		v.Set("q", f.Query)
+	}
+	if f.Status != "" {
+		v.Set("estado", string(f.Status))
+	}
+	if page > 1 {
+		v.Set("page", strconv.Itoa(page))
+	}
+	if len(v) == 0 {
+		return "/admin/garantias/registros"
+	}
+	return "/admin/garantias/registros?" + v.Encode()
+}
+
+templ Show(regs []asus.Registration, total int, f asus.RegistrationFilter, page int) {
+	@layout.BaseAdmin("Garantías ASUS") {
+		<!-- Registration detail dialog -->
+		<div>
+			<dialog
+				class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 m-0 p-6 w-[90%] max-w-lg border border-black bg-white"
+				hx-on::after-swap="this.showModal();"
+			>
+				<form class="flex justify-between" method="dialog">
+					<h2 class="font-bold text-2xl">Detalle del registro</h2>
+					<button class="font-bold text-azure" type="submit">Salir</button>
+				</form>
+				<div id="reg-detail"></div>
+			</dialog>
+		</div>
+		<main>
+			<!-- Navigation -->
+			<div>
+				if user, ok := auth.GetUser(ctx); ok && user.Role == auth.AdminRole {
+					<span class="font-semibold text-azure"><a href="/admin">Administración</a></span>
+					@component.IconRight()
+				}
+				<span class="text-livid">Garantías ASUS</span>
+			</div>
+			<!-- Title -->
+			<h1 class="mt-3 font-bold text-3xl">Garantías ASUS</h1>
+			<!-- Section links -->
+			<div class="mt-3 flex gap-6">
+				<a class="font-semibold text-azure" href="/admin/garantias/series">Series autorizadas</a>
+				if user, ok := auth.GetUser(ctx); ok && user.Role == auth.AdminRole {
+					<a class="font-semibold text-azure" href="/admin/garantias/gestores">Gestores</a>
+				}
+			</div>
+			<!-- Filters -->
+			<form class="mt-6 flex flex-wrap items-center gap-3" onsubmit="return false;">
+				<input
+					class="px-2 py-1 w-72 border border-livid"
+					type="search"
+					name="q"
+					value={ f.Query }
+					placeholder="Buscar por DNI, nombre o serie"
+					hx-get="/admin/garantias/registros"
+					hx-trigger="input changed delay:400ms, search"
+					hx-target="#table-registros"
+					hx-include="closest form"
+				/>
+				<select
+					class="px-2 py-1 border border-livid bg-white"
+					name="estado"
+					hx-get="/admin/garantias/registros"
+					hx-target="#table-registros"
+					hx-include="closest form"
+				>
+					<option value="">Todos los estados</option>
+					for _, st := range asus.RegistrationStatuses {
+						<option value={ string(st) } selected?={ st == f.Status }>{ string(st) }</option>
+					}
+				</select>
+				<button
+					class="font-semibold text-azure"
+					type="button"
+					onclick="window.location = '/admin/garantias/registros/export?' + new URLSearchParams(new FormData(this.closest('form'))).toString();"
+				>
+					Exportar CSV
+				</button>
+			</form>
+			<div id="garantias-error" class="min-h-6 font-semibold text-red-600"></div>
+			<!-- Registrations table -->
+			<div id="table-registros">
+				@Table(regs, total, f, page)
+			</div>
+		</main>
+	}
+}
+
+templ Table(regs []asus.Registration, total int, f asus.RegistrationFilter, page int) {
+	<div class="text-livid">{ fmt.Sprintf("Registros: %d", total) }</div>
+	<table class="mt-2 table-auto w-full">
+		<thead>
+			<tr class="border-b border-black text-left">
+				<th scope="col">Fecha</th>
+				<th scope="col">Nombre</th>
+				<th scope="col">DNI</th>
+				<th scope="col">Celular</th>
+				<th scope="col">Correo</th>
+				<th scope="col">N° de serie</th>
+				<th scope="col">Estado</th>
+				<th scope="col">Acciones</th>
+			</tr>
+		</thead>
+		<tbody>
+			for _, reg := range regs {
+				@Row(reg)
+			}
+		</tbody>
+	</table>
+	if total > PageSize {
+		<div class="mt-4 flex items-center gap-4">
+			if page > 1 {
+				<button
+					class="font-semibold text-azure"
+					hx-get={ registrationsURL(f, page-1) }
+					hx-target="#table-registros"
+				>
+					Anterior
+				</button>
+			}
+			<span class="text-livid">{ fmt.Sprintf("Página %d de %d", page, totalPages(total)) }</span>
+			if page*PageSize < total {
+				<button
+					class="font-semibold text-azure"
+					hx-get={ registrationsURL(f, page+1) }
+					hx-target="#table-registros"
+				>
+					Siguiente
+				</button>
+			}
+		</div>
+	}
+}
+
+templ Row(reg asus.Registration) {
+	<tr class="border-b border-black">
+		<td>{ getTime(reg.CreatedAt) }</td>
+		<td>{ reg.Name }</td>
+		<td>{ reg.DNI }</td>
+		<td>{ reg.Phone }</td>
+		<td>{ reg.Email }</td>
+		<td>{ reg.SerialNumber }</td>
+		<td>
+			<select
+				class="border border-livid bg-white"
+				name="Status"
+				hx-put={ string(templ.URL(path.Join("/admin/garantias/registros", reg.Id.String(), "estado"))) }
+				hx-target="closest tr"
+				hx-swap="outerHTML"
+				hx-target-error="#garantias-error"
+			>
+				for _, st := range asus.RegistrationStatuses {
+					<option value={ string(st) } selected?={ st == reg.Status }>{ string(st) }</option>
+				}
+			</select>
+		</td>
+		<td>
+			<button
+				class="block font-semibold text-azure"
+				hx-get={ string(templ.URL(path.Join("/admin/garantias/registros", reg.Id.String()))) }
+				hx-target="#reg-detail"
+			>
+				Ver detalle
+			</button>
+		</td>
+	</tr>
+}
+
+templ Detail(reg asus.Registration) {
+	<dl class="mt-3 space-y-1">
+		<div class="flex gap-2"><dt class="font-semibold">Fecha de registro:</dt><dd>{ getTime(reg.CreatedAt) }</dd></div>
+		<div class="flex gap-2"><dt class="font-semibold">Nombre completo:</dt><dd>{ reg.Name }</dd></div>
+		<div class="flex gap-2"><dt class="font-semibold">DNI:</dt><dd>{ reg.DNI }</dd></div>
+		<div class="flex gap-2"><dt class="font-semibold">Celular:</dt><dd>{ reg.Phone }</dd></div>
+		<div class="flex gap-2"><dt class="font-semibold">Correo:</dt><dd>{ reg.Email }</dd></div>
+		<div class="flex gap-2"><dt class="font-semibold">N° de serie:</dt><dd>{ reg.SerialNumber }</dd></div>
+		<div class="flex gap-2"><dt class="font-semibold">Estado:</dt><dd>{ string(reg.Status) }</dd></div>
+		<div class="flex gap-2"><dt class="font-semibold">Última actualización:</dt><dd>{ getTime(reg.UpdatedAt) }</dd></div>
+	</dl>
+	<div class="mt-4 flex gap-6">
+		<a
+			class="font-bold text-azure"
+			href={ templ.URL(path.Join("/admin/garantias/registros", reg.Id.String(), "comprobante")) }
+			target="_blank"
+		>
+			Ver comprobante
+		</a>
+		<a
+			class="font-bold text-azure"
+			href={ templ.URL(path.Join("/admin/garantias/registros", reg.Id.String(), "comprobante") + "?download=1") }
+		>
+			Descargar comprobante
+		</a>
+	</div>
+}

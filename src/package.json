@@ -1,0 +1,12 @@
+{
+  "name": "alc",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "ws": "^8.17.1"
+  }
+}

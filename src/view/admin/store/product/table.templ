@@ -1,0 +1,92 @@
+package product 
+
+import (
+	"alc/config"
+	"alc/model/currency"
+	"alc/model/store"
+	"fmt"
+	"path"
+)
+
+templ Table(item store.Item, products []store.Product) {
+	<table class="table-auto w-full">
+		<thead>
+			<tr class="border-b border-black text-left">
+				<th scope="col">Nombre</th>
+				<th scope="col">Precio</th>
+				if item.Category.Type == store.StoreType {
+					<th scope="col">Stock</th>
+				}
+				if item.Category.Type == store.GarantiaType {
+					<th scope="col">Acepta dentro de los 6 meses</th>
+					<th scope="col">Acepta después de los 6 meses</th>
+				}
+				<th scope="col">PN</th>
+				<th scope="col">Detalles</th>
+				<th scope="col">Acciones</th>
+			</tr>
+		</thead>
+		<tbody>
+			for _, p := range products {
+				<tr class="border-b border-black">
+					<td>{ p.Name }</td>
+					<td>{ currency.DisplayPrice(config.CURRENCY_CODES, p.Price, p.Currency) }</td>
+					if item.Category.Type == store.StoreType {
+						if p.Stock != nil {
+							<td>{ fmt.Sprintf("%d", *p.Stock) }</td>
+						} else {
+							<td>No aplica</td>
+						}
+					}
+					if item.Category.Type == store.GarantiaType {
+						<td>
+							if p.AcceptBeforeSixMonths {
+								SI
+							} else {
+								NO
+							}
+						</td>
+						<td>
+							if p.AcceptAfterSixMonths {
+								SI
+							} else {
+								NO
+							}
+						</td>
+					}
+					<td>{ p.PartNumber }</td>
+					<td>
+						for key, value := range p.Details {
+							<div>{ fmt.Sprintf("%s: %s", key, value) }</div>
+						}
+					</td>
+					<td>
+						<button
+							class="block font-semibold text-azure"
+							hx-get={ path.Join("/admin/tienda/type", p.Item.Category.Type.ToSlug(), "categories", p.Item.Category.Slug, "items", p.Item.Slug, "products", p.Slug, "update") }
+							hx-target="#update-item-form"
+						>
+							Editar
+						</button>
+						if item.Category.Type == store.StoreType {
+							<button
+								class="block font-semibold text-azure"
+								hx-get={ path.Join("/admin/tienda/type", p.Item.Category.Type.ToSlug(), "categories", p.Item.Category.Slug, "items", p.Item.Slug, "products", p.Slug, "stock") }
+								hx-target="#update-stock-form"
+							>
+								Actualizar stock
+							</button>
+						}
+						<button
+							class="block font-semibold text-azure"
+							hx-get={ path.Join("/admin/tienda/type", p.Item.Category.Type.ToSlug(), "categories", p.Item.Category.Slug, "items", p.Item.Slug, "products", p.Slug, "delete") }
+							hx-target="#delete-item-form"
+						>
+							Borrar
+						</button>
+					</td>
+				</tr>
+			}
+		</tbody>
+	</table>
+}

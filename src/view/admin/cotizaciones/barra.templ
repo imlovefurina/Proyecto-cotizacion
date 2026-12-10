@@ -1,0 +1,32 @@
+package cotizaciones
+
+templ BarraModulo(nombre, rol, pagina string) {
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <header class="barra">
+        <div class="barra-in">
+            <span class="marca">Sistema de Cotizaciones</span>
+            <nav aria-label="Menú de Cotizaciones" hx-boost="true" hx-target="#cotizaciones-root" hx-select="#cotizaciones-root" hx-swap="outerHTML">
+                if pagina == "cotizaciones" {
+                    <a href="/admin/cotizaciones" aria-current="page">Cotizaciones</a>
+                } else {
+                    <a href="/admin/cotizaciones">Cotizaciones</a>
+                }
+                if pagina == "productos" {
+                    <a href="/admin/cotizaciones/productos" aria-current="page">Productos</a>
+                } else {
+                    <a href="/admin/cotizaciones/productos">Productos</a>
+                }
+                if rol == "Administrador" {
+                    if pagina == "usuarios" {
+                        <a href="/admin/cotizaciones/usuarios" aria-current="page">Usuarios y permisos</a>
+                    } else {
+                        <a href="/admin/cotizaciones/usuarios">Usuarios y permisos</a>
+                    }
+                }
+            </nav>
+            <div class="sesion">
+                <span>{ nombre } · { rol }</span>
+            </div>
+        </div>
+    </header>
+}

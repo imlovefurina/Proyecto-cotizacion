@@ -1,0 +1,66 @@
+package cotizaciones
+
+import "alc/view/layout"
+
+templ UsuariosPage(nombre, rol string) {
+	@layout.BaseAdmin("Cotizaciones") {
+    <div id="cotizaciones-root" class="cotizaciones-module" data-api-base="/admin/cotizaciones/api" data-user-name={ nombre } data-user-role={ rol }>
+        @BarraModulo(nombre, rol, "usuarios")
+        <main id="contenido" data-cotizaciones-page="usuarios">
+            <h1>Usuarios y permisos de Cotizaciones</h1>
+            <p class="intro">Administra qué usuarios existentes de Team Support pueden utilizar el módulo de Cotizaciones y con qué perfil.</p>
+            if rol != "Administrador" {
+                <div class="aviso" role="alert">No tienes permisos para administrar los accesos de Cotizaciones.</div>
+            } else {
+                <section class="tarjeta">
+                    <h2>Accesos al módulo</h2>
+                    <p class="subtitulo">Esta pantalla no crea usuarios ni contraseñas. Los usuarios deben existir previamente en Team Support.</p>
+                    <div class="tabla-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Usuario</th>
+                                    <th>Correo</th>
+                                    <th>Perfil de Cotizaciones</th>
+                                    <th>Estado en Team Support</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaUsuariosBody" hx-get="/admin/cotizaciones/api/usuarios/fragmento" hx-trigger="load" hx-swap="innerHTML">
+                                <tr><td colspan="4">Cargando usuarios...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="mensajeUsuarios" role="status" aria-live="polite"></div>
+                </section>
+                <section class="tarjeta">
+                    <h2>Perfiles disponibles</h2>
+                    <ul>
+                        <li><strong>Administrador:</strong> administración completa del módulo.</li>
+                        <li><strong>Contabilidad:</strong> consulta y operaciones contables permitidas.</li>
+                        <li><strong>Vendedor:</strong> gestión de sus cotizaciones y clientes.</li>
+                        <li><strong>Sin acceso:</strong> el usuario no puede entrar al módulo.</li>
+                    </ul>
+                </section>
+            }
+        </main>
+    </div>
+	}
+}
+
+templ UsuarioPermisoRow(id, nombre, correo, permiso, estado string) {
+    <tr id={ "usuario-cotizaciones-" + id }>
+        <td>{ nombre }</td>
+        <td>{ correo }</td>
+        <td>
+            <select name="permiso" aria-label={ "Perfil de Cotizaciones para " + nombre } disabled={ estado != "Activo" }
+                hx-put={ "/admin/cotizaciones/api/usuarios/" + id + "/permiso" }
+                hx-trigger="change" hx-target={ "#usuario-cotizaciones-" + id } hx-swap="outerHTML" hx-include="this">
+                <option value="" selected={ permiso == "" }>Sin acceso</option>
+                <option value="Administrador" selected={ permiso == "Administrador" }>Administrador</option>
+                <option value="Contabilidad" selected={ permiso == "Contabilidad" }>Contabilidad</option>
+                <option value="Vendedor" selected={ permiso == "Vendedor" }>Vendedor</option>
+            </select>
+        </td>
+        <td>{ estado }</td>
+    </tr>
+}

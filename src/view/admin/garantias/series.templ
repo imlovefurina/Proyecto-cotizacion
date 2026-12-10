@@ -1,0 +1,217 @@
+package garantias
+
+import (
+	"alc/model/asus"
+	"alc/model/auth"
+	"alc/view/component"
+	"alc/view/layout"
+	"fmt"
+	"net/url"
+	"strconv"
+	"strings"
+)
+
+func serialsURL(query string, page int) string {
+	v := url.Values{}
+	if query != "" {
+		v.Set("q", query)
+	}
+	if page > 1 {
+		v.Set("page", strconv.Itoa(page))
+	}
+	if len(v) == 0 {
+		return "/admin/garantias/series/list"
+	}
+	return "/admin/garantias/series/list?" + v.Encode()
+}
+
+templ SerialsShow(serials []asus.Serial, total int, query string, page int) {
+	@layout.BaseAdmin("Series autorizadas ASUS") {
+		<!-- New serials dialog -->
+		<div>
+			<dialog
+				class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 m-0 p-6 w-[90%] max-w-lg border border-black bg-white"
+				hx-on::after-swap="this.showModal();"
+				hx-on::after-request="if(event.detail.target.id==='table-series'){this.close();}"
+			>
+				<form class="flex justify-between" method="dialog">
+					<div class="flex gap-4 items-center">
+						<h2 class="font-bold text-2xl">Agregar series</h2>
+						<img id="series-insertion-indicator" class="htmx-indicator w-9" src="/static/img/bars.svg"/>
+					</div>
+					<button class="font-bold text-azure" type="submit">Salir</button>
+				</form>
+				<div id="series-error" class="min-h-6 font-semibold text-red-600"></div>
+				<div id="insert-series-form"></div>
+			</dialog>
+		</div>
+		<main>
+			<!-- Navigation -->
+			<div>
+				if user, ok := auth.GetUser(ctx); ok && user.Role == auth.AdminRole {
+					<span class="font-semibold text-azure"><a href="/admin">Administración</a></span>
+					@component.IconRight()
+				}
+				<span class="font-semibold text-azure"><a href="/admin/garantias">Garantías ASUS</a></span>
+				@component.IconRight()
+				<span class="text-livid">Series autorizadas</span>
+			</div>
+			<!-- Title -->
+			<h1 class="mt-3 font-bold text-3xl">Series autorizadas</h1>
+			<!-- Control buttons -->
+			<div class="mt-3 flex flex-wrap items-center gap-6">
+				<button
+					class="font-semibold text-azure"
+					hx-get="/admin/garantias/series/insert"
+					hx-target="#insert-series-form"
+				>
+					Agregar series
+				</button>
+				<label class="font-semibold text-azure cursor-pointer" for="series-csv">
+					Cargar CSV
+				</label>
+				<img id="series-csv-indicator" class="htmx-indicator w-9" src="/static/img/bars.svg"/>
+				<input
+					id="series-csv"
+					class="hidden"
+					type="file"
+					accept=".csv,.txt,text/csv,text/plain"
+					name="SerialsFile"
+					hx-post="/admin/garantias/series/csv"
+					hx-target="#table-series"
+					hx-target-error="#series-csv-error"
+					hx-indicator="#series-csv-indicator"
+					hx-encoding="multipart/form-data"
+					hx-on::after-request="this.value = '';"
+				/>
+			</div>
+			<p class="mt-1 text-sm text-livid">
+				Formato del CSV: un número de serie por línea, en la primera columna
+				(las demás columnas se ignoran). La fila de cabecera (p. ej.
+				<span class="font-mono">serie</span>) es opcional. También se acepta un
+				archivo de texto plano (.txt) con una serie por línea.
+			</p>
+			<div id="series-csv-error" class="min-h-6 font-semibold text-red-600"></div>
+			<!-- Search -->
+			<form class="flex flex-wrap items-center gap-3" onsubmit="return false;">
+				<input
+					class="px-2 py-1 w-72 border border-livid"
+					type="search"
+					name="q"
+					value={ query }
+					placeholder="Buscar número de serie"
+					hx-get="/admin/garantias/series/list"
+					hx-trigger="input changed delay:400ms, search"
+					hx-target="#table-series"
+				/>
+			</form>
+			<!-- Serials table -->
+			<div id="table-series" class="mt-3">
+				@SerialsTable(serials, total, query, page)
+			</div>
+		</main>
+	}
+}
+
+templ SerialsTable(serials []asus.Serial, total int, query string, page int) {
+	<div class="text-livid">{ fmt.Sprintf("Series: %d", total) }</div>
+	<table class="mt-2 table-auto w-full">
+		<thead>
+			<tr class="border-b border-black text-left">
+				<th scope="col">Número de serie</th>
+				<th scope="col">Registrada</th>
+				<th scope="col">Agregada el</th>
+			</tr>
+		</thead>
+		<tbody>
+			for _, s := range serials {
+				<tr class="border-b border-black">
+					<td>
+						{ s.SerialNumber }
+						if s.AutoAdded {
+							<span class="ml-2 px-1 text-xs text-livid border border-livid rounded" title="Aceptada por el formulario sin estar en la lista de ASUS">provisional</span>
+						}
+					</td>
+					<td>
+						if s.Registered {
+							SI
+						} else {
+							NO
+						}
+					</td>
+					<td>{ getTime(s.CreatedAt) }</td>
+				</tr>
+			}
+		</tbody>
+	</table>
+	if total > PageSize {
+		<div class="mt-4 flex items-center gap-4">
+			if page > 1 {
+				<button
+					class="font-semibold text-azure"
+					hx-get={ serialsURL(query, page-1) }
+					hx-target="#table-series"
+				>
+					Anterior
+				</button>
+			}
+			<span class="text-livid">{ fmt.Sprintf("Página %d de %d", page, totalPages(total)) }</span>
+			if page*PageSize < total {
+				<button
+					class="font-semibold text-azure"
+					hx-get={ serialsURL(query, page+1) }
+					hx-target="#table-series"
+				>
+					Siguiente
+				</button>
+			}
+		</div>
+	}
+}
+
+templ SerialsTableWithSummary(serials []asus.Serial, total int, inserted int, duplicates int, invalid []string) {
+	<div class="font-semibold text-green-700">
+		{ fmt.Sprintf("Se agregaron %d series nuevas.", inserted) }
+		if duplicates > 0 {
+			{ fmt.Sprintf(" %d ya existían y fueron omitidas.", duplicates) }
+		}
+	</div>
+	if len(invalid) > 0 {
+		<div class="font-semibold text-red-600">
+			{ fmt.Sprintf("%d series inválidas fueron descartadas: ", len(invalid)) }
+			if len(invalid) > 5 {
+				{ strings.Join(invalid[:5], ", ") + ", …" }
+			} else {
+				{ strings.Join(invalid, ", ") }
+			}
+		</div>
+	}
+	@SerialsTable(serials, total, "", 1)
+}
+
+templ SerialsInsertionForm() {
+	<form
+		class="space-y-2"
+		autocomplete="off"
+		hx-post="/admin/garantias/series"
+		hx-target="#table-series"
+		hx-on::after-request="this.reset();"
+		hx-target-error="#series-error"
+		hx-indicator="#series-insertion-indicator"
+	>
+		<div>
+			<label for="series-input">Números de serie (uno por línea):</label>
+			<textarea
+				id="series-input"
+				class="block w-full h-40 border border-livid font-mono"
+				name="Serials"
+				placeholder="A00128466763&#10;DINE117L88403"
+				required
+			></textarea>
+		</div>
+		<div class="flex gap-6 !mt-3">
+			<button class="font-bold text-azure" type="submit">Guardar</button>
+			<button class="font-bold text-azure" type="reset">Reiniciar</button>
+		</div>
+	</form>
+}
